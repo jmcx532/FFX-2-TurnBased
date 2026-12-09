@@ -17,51 +17,51 @@ public unsafe partial class ATBFillModule : FhModule {
     //649580
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate uint MsAutoConfuseProcess(uint chr_id);//this may be missing a param_2
-    private static FhMethodHandle<MsAutoConfuseProcess> _MsAutoConfuseProcess =>
-        new(new FhMethodLocation("FFX-2.exe", 0x249350));
+    private static FhCallHandle<MsAutoConfuseProcess> _MsAutoConfuseProcess =>
+        new(new FhCallLocation("FFX-2.exe", 0x249350));
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate int MsGetComData(uint arg1, byte* arg2);
     //625130 - MsGetComData (delegate declared in ATBFill_StatusHandling.cs)
-    private static FhMethodHandle<MsGetComData> _MsGetComData =>
-        new(new FhMethodLocation("FFX-2.exe", 0x225130));
+    private static FhCallHandle<MsGetComData> _MsGetComData =>
+        new(new FhCallLocation("FFX-2.exe", 0x225130));
 
     //634b10 - msChrATBprocess
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate int msChrATBprocess(byte chr_id, Chr* chr, int* param_3, int param_4);
-    private static FhMethodHandle<msChrATBprocess> _msChrATBprocess =>
-        new(new FhMethodLocation("FFX-2.exe", 0x234B10));
+    private static FhCallHandle<msChrATBprocess> _msChrATBprocess =>
+        new(new FhCallLocation("FFX-2.exe", 0x234B10));
 
     // NewDawn, for controlling berserked character's under certain circumstances
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public unsafe delegate PlySave* d_MsGetSavePlayerPtr(uint chr_id);
-    public static FhMethodHandle<d_MsGetSavePlayerPtr> MsGetSavePlayerPtr
-        => new(new FhMethodLocation("FFX-2.exe", 0x20CC10));
+    public static FhCallHandle<d_MsGetSavePlayerPtr> MsGetSavePlayerPtr
+        => new(new FhCallLocation("FFX-2.exe", 0x20CC10));
     
     // Delegate reviewed
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate uint d_MsATBcommandClose(uint chr_id, byte arg2);
-    public static FhMethodHandle<d_MsATBcommandClose> MsATBcommandClose
-        => new(new FhMethodLocation("FFX-2.exe", 0x234010));
+    public static FhCallHandle<d_MsATBcommandClose> MsATBcommandClose
+        => new(new FhCallLocation("FFX-2.exe", 0x234010));
 
     // Delegate reviewed
     // arg2 is a pseudo status field? -- REREVIEW, does it really have a 2nd parameter?
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate void d_TOBtlDeleteATBChr(uint chr_id, byte arg2);
-    public static FhMethodHandle<d_TOBtlDeleteATBChr> TOBtlDeleteATBChr
-        => new(new FhMethodLocation("FFX-2.exe", 0x3564a0));
+    public static FhCallHandle<d_TOBtlDeleteATBChr> TOBtlDeleteATBChr
+        => new(new FhCallLocation("FFX-2.exe", 0x3564a0));
 
     // Delegate reviewed
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate void d_MsCloseRapidShotWindow(uint chr_id);
-    public static FhMethodHandle<d_MsCloseRapidShotWindow> MsCloseRapidShotWindow
-        => new(new FhMethodLocation("FFX-2.exe", 0x247470));
+    public static FhCallHandle<d_MsCloseRapidShotWindow> MsCloseRapidShotWindow
+        => new(new FhCallLocation("FFX-2.exe", 0x247470));
 
     /*
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate uint d_FUN_00634AD0(Chr* chr);
-    public static FhMethodHandle<d_FUN_00634AD0> FUN_00634AD0
-        => new(new FhMethodLocation("FFX-2.exe", 0x234AD0));*/
+    public static FhCallHandle<d_FUN_00634AD0> FUN_00634AD0
+        => new(new FhCallLocation("FFX-2.exe", 0x234AD0));*/
 
     public ATBFillModule() { }
 

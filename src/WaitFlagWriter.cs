@@ -7,8 +7,8 @@ public class TurnBasedModule : FhModule {
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate void d_TOMkpShape2dBtl(int param_1, int param_2, uint param_3, uint param_4);
-    public static FhMethodHandle<d_TOMkpShape2dBtl> TOMkpShape2dBtl =>
-        new(new FhMethodLocation("FFX-2.exe", 0x3B0f20));
+    public static FhCallHandle<d_TOMkpShape2dBtl> TOMkpShape2dBtl =>
+        new(new FhCallLocation("FFX-2.exe", 0x3B0f20));
 
     public TurnBasedModule() { }
 

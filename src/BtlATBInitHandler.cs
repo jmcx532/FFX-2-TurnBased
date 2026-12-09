@@ -10,14 +10,20 @@ public unsafe class PreEmptiveModule : FhModule {
 
     public const byte TIME_TRIP_MP_COST = 10;
 
+    /// <summary>
+    ///     Values are X / 256
+    /// </summary>
+    public const int POISON_DAMAGE = 32;
+    public const int REGEN_DAMAGE = 16;
+
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate int MsGetComData(uint command_id, int* param_2);
     //used to get commands base address, can be used for auto abilites and Garment Grids maybe
-    private static FhMethodHandle<MsGetComData> _MsGetComData =>
-        new(new FhMethodLocation("FFX-2.exe", 0x225130));
+    private static FhCallHandle<MsGetComData> _MsGetComData =>
+        new(new FhCallLocation("FFX-2.exe", 0x225130));
 
     public PreEmptiveModule() { }
-        
+
     //this function returns the base address for commands -- AND OTHER EXCEL DATA - look through its sub-functions
     /*param_1 is the command id (e.g 0x3002)
     public unsafe int h_MsGetComData(uint command_id, int* param_2) {
@@ -40,12 +46,17 @@ public unsafe class PreEmptiveModule : FhModule {
         int r_addr = (int)r_chr;
         int p_addr = (int)p_chr;
 
-        //write YRPs posion damage value to be 32 - damage is 32/256 of their HP (12.5%)
+        //write YRPs poison damage value to be 32 - damage is 32/256 of their HP (12.5%)
         //delayed slightly - FUN_00628820 writes this first, but hooking that function breaks the mod - YRP have no ATBS
         //and battle is stuck in Active Mode, but nothing happens.
-        *(int*)(y_addr + 0x694) = 32;
-        *(int*)(r_addr + 0x694) = 32;
-        *(int*)(p_addr + 0x694) = 32;
+        *(int*)(y_addr + 0x694) = POISON_DAMAGE;
+        *(int*)(r_addr + 0x694) = POISON_DAMAGE;
+        *(int*)(p_addr + 0x694) = POISON_DAMAGE;
+
+        // regen damage
+        *(int*)(y_addr + 0x698) = REGEN_DAMAGE;
+        *(int*)(r_addr + 0x698) = REGEN_DAMAGE;
+        *(int*)(p_addr + 0x698) = REGEN_DAMAGE;
 
         return FFX2.FhCall.MsCalcFirstAttack.chain_from(h_MsCalcFirstAttack).fnptr!();
 
@@ -117,23 +128,23 @@ public unsafe class PreEmptiveModule : FhModule {
             // When called from MsDamageCheckDeath which writes ATB on KO
             if (param_2 == 1 && param_3 == -1)
             {
-                
+
                 *(int*)((int)(chr) + 0x9dc) = (*(int*)((int)(chr) + 0x9dc)) / 2;// Length
                 *(int*)((int)(chr) + 0x9d8) = (*(int*)((int)(chr) + 0x9dc)); // Remaining
             }
 
         }
-        
+
         return original_result;
     }
 
     //function to re-enable Psychics Time Trip command
     public void reenable_time_trip() {
-        
-        //get the commands data 
+
+        //get the commands data
         int tt_exp_data = _MsGetComData.fnptr!(0x31ea, (int*)(0));
         int tt_mp_cost = _MsGetComData.fnptr!(0x31ea, (int*)(0));
-        
+
 
         if ((tt_exp_data & (1 << 28)) != 0) {
             //set its com_dark_flag to false - this makes it drain MP again not HP
@@ -141,7 +152,7 @@ public unsafe class PreEmptiveModule : FhModule {
             //Restore MP cost to default
             *(byte*)(tt_mp_cost + 0x26) = TIME_TRIP_MP_COST;
         }
-   
+
      }
 
 
