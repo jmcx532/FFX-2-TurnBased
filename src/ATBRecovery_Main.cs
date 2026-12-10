@@ -20,6 +20,10 @@ public unsafe partial class ATBRecoveryModule : FhModule {
     private static FhCallHandle<MsGetComData> _MsGetComData =>
         new(new FhCallLocation("FFX-2.exe", 0x225130));
 
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate void d_TOMkpATBGauge(int param_1, int param_2, int param_3, float param_4, float param_5, uint param_6);
+    public static FhCallHandle<d_TOMkpATBGauge> TOMkpATBGauge =>
+        new(new FhCallLocation("FFX-2.exe", 0x3ae110));
 
     public ATBRecoveryModule() { }
 
@@ -40,16 +44,19 @@ public unsafe partial class ATBRecoveryModule : FhModule {
         return 0;
     }
 
-    /*
-    // Stub out to prevent ATB Gauges from being drawn
-    public void h_TOBtlDrawATBGaude(int param_1, int param_2, int param_3) {
-        return;
-         //FFX2.FhCall.TOBtlDrawATBGaude.chain_from(h_TOBtlDrawATBGaude).fnptr!(param_1, param_2, param_3); // stub out to stop ATB gauges being drawn, or is a mkp function the actual drawer?
-    }*/
+    public void h_TOMkpATBGauge(int chr_id, int x, int y, float fill, float length, uint status)
+    {
+        // Hide the game's party ATB gauges.
+        if (chr_id < 0xF)
+            return;
+
+        // Let anything else through (e.g. NewDawn's enemy Overdrive gauges on 0xF+).
+        TOMkpATBGauge.chain_from(h_TOMkpATBGauge).fnptr!(chr_id, x, y, fill, length, status);
+    }
 
 
-    //MAIN FUNCTIONS---------------------------------------------------------------------------------------------------
-    //called constantly - not a one and done function - use MsCommandComplete for those types of effects
+        //MAIN FUNCTIONS---------------------------------------------------------------------------------------------------
+        //called constantly - not a one and done function - use MsCommandComplete for those types of effects
     public uint h_MsATBgetRestTime(byte chr_id, uint command_id) {
         int chr_base_address;
         int cmd_base_address;
@@ -234,7 +241,7 @@ public unsafe partial class ATBRecoveryModule : FhModule {
         //&& _MsGetComData.hook(this, h_MsGetComData)
         // additonal hooks
         && FFX2.FhCall.MsATBgetThinkingTime.hook(this, h_MsATBgetThinkingTime)
-        //&& FFX2.FhCall.TOBtlDrawATBGaude.hook(this, h_TOBtlDrawATBGaude)
+        && TOMkpATBGauge.hook(this, h_TOMkpATBGauge)
         // status handling hooks
         && FFX2.FhCall.MsStatusProcess.hook(this, h_MsStatusProcess);
     }

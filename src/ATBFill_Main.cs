@@ -3,7 +3,7 @@
 /* This module replaces vanilla ATB fill behaviour with a turn based approach:
  * calculating the lowest atb_remaining value between applicable characters and
  * deduct that value from everybodies atb_remaining.
- * 
+ *
  * Pairs up with ATBFill_StatusHandling.cs which has special handling
  * for statuses that prevent character's from acting.
  */
@@ -37,7 +37,7 @@ public unsafe partial class ATBFillModule : FhModule {
     public unsafe delegate PlySave* d_MsGetSavePlayerPtr(uint chr_id);
     public static FhCallHandle<d_MsGetSavePlayerPtr> MsGetSavePlayerPtr
         => new(new FhCallLocation("FFX-2.exe", 0x20CC10));
-    
+
     // Delegate reviewed
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate uint d_MsATBcommandClose(uint chr_id, byte arg2);
@@ -68,7 +68,7 @@ public unsafe partial class ATBFillModule : FhModule {
     public uint h_MsAutoConfuseProcess(uint chr_id) {
         return _MsAutoConfuseProcess.chain_from(h_MsAutoConfuseProcess).fnptr!(chr_id);
     }
-    
+
     /* was used for providing certain control under Berserk Functionality
     public uint h_MsATBcommandClose(uint chr_id, byte status) {
 
@@ -137,31 +137,26 @@ public unsafe partial class ATBFillModule : FhModule {
 
     }*/
 
-    
     public uint h_FUN_00634AD0(Chr* param_1) {
-        /* -- restore this for vanilla turn-based to fix Yojimbo's Daigoro not taking action
-        uint original_result = FFX2.FhCall.FUN_00634AD0.chain_from(h_FUN_00634AD0).fnptr!(param_1);
 
-        if (original_result == 1)
-        {
-            int chr_addr = (int)param_1;
-            if (*(byte*)(chr_addr + 0x1788) == 0)
-            {
-                return 0;
-            }
-            else
-            {
-                return 1;
-            }
-        }
-        else
-        {
-            return 0;
-        }*/
-    
         return FFX2.FhCall.FUN_00234ad0.chain_from(h_FUN_00634AD0).fnptr!(param_1);
+        /*
+        byte* chr = (byte*)param_1;
+
+        if (*(ushort*)(chr + 0xE) == 0x10AE)
+        {
+            // Original check + Daigoro fix (0x1788 must be set).
+            bool can_act = *(chr + 0x1784) != 0
+                        && *(chr + 0x1787) == 0
+                        && *(int*)(chr + 0x9E4) != 0
+                        && *(chr + 0xE72) == 0
+                        && *(chr + 0x1788) != 0;
+
+            return can_act ? 1u : 0u;
+        }
+
+        return FFX2.FhCall.FUN_00234ad0.chain_from(h_FUN_00634AD0).fnptr!(param_1);*/
     }
-        
 
     // vanilla implementation ready for changes if required -- NOT HOOKED, uncomment in init() if required.
     public void h_MsChrATBprocess() {
@@ -368,7 +363,7 @@ public unsafe partial class ATBFillModule : FhModule {
             }
         } while (true);
     }
-    
+
 
     public unsafe int h_msChrATBprocess(byte chr_id, Chr* chr_base_address, int* param_3, int param_4) {
         bool bVar1;
@@ -418,7 +413,7 @@ public unsafe partial class ATBFillModule : FhModule {
                 bVar1 = false;
             }
             if ( (local_8 != 0) || (!bVar1)) goto LAB_RETURN;
-             
+
             //update character state variable
             character_state = 1;
         }//end if character_state = 0 block
@@ -432,7 +427,7 @@ public unsafe partial class ATBFillModule : FhModule {
              * - these statuses affect the speed value
              * in ChrAtbSpeedHandler*/
             //iVar2 is the character's base address stored in a var
-            fill_check_bravo = (int)h_FUN_00634AD0(iVar2);/*this function checks if character is Active, Alive and the if the character's speed value (if 0 (i.e Stopped)). 
+            fill_check_bravo = (int)h_FUN_00634AD0(iVar2);/*this function checks if character is Active, Alive and the if the character's speed value (if 0 (i.e Stopped)).
                                         * If not stopped etc - returns 1
                                         * otherwise returns 0
                                          */
@@ -479,7 +474,7 @@ public unsafe partial class ATBFillModule : FhModule {
 
 
         iVar3 = (int)FFX2.FhCall.MsCheckDanceStatus.fnptr!(chr_id); // fun_00636360(chr_id) - Usually returns 1
-        //This block progresses characters on from state 2 -> 3, after this characters can move onto state 4 (Window showing) or onto acting 
+        //This block progresses characters on from state 2 -> 3, after this characters can move onto state 4 (Window showing) or onto acting
         // + 9f4 is usually 0, so this runs most of the time (some pause/ delay buffer?)
         //if buffer not 0, causes regen/poison bug fixed in BugCausingFXModule.cs
         if (*(int*)((int)iVar2 + 0x9f4) < 1) {
@@ -578,7 +573,7 @@ public unsafe partial class ATBFillModule : FhModule {
                 int winningIndexChrBase = (int)chr3;
 
                 if (h_FUN_00634AD0(chr3) == 1)
-                { 
+                {
                     chrCanAct = true;
                 }
                 else {
@@ -589,7 +584,7 @@ public unsafe partial class ATBFillModule : FhModule {
             }
             else {
                 // This else block handles situations where NO character can act, due to debugs flags, or all being Asleep or Stopped.
-                
+
                 // Debug flag handling
                 bool debugAlliesDisabled = FhUtil.get_at<byte>(0x9F68BA) == 1;
                 bool dbgEnemiesDisabled = FhUtil.get_at<byte>(0x9F68BB) == 1;
@@ -657,7 +652,6 @@ public unsafe partial class ATBFillModule : FhModule {
     }
 
     public override bool init(FhModContext mod_context, FileStream global_state_file) {
-        //FFX2.FhCall.MsChrATBprocess.hook(this, h_MsChrATBprocess); // Uncomment and add to return list if required
 
         // ATB fill hooks
         return FFX2.FhCall.MsChrATBprocess.hook(this, h_MsChrATBprocess)
@@ -666,6 +660,7 @@ public unsafe partial class ATBFillModule : FhModule {
         && _MsAutoConfuseProcess.hook(this, h_MsAutoConfuseProcess)
 
         && FFX2.FhCall.FUN_00234ad0.hook(this, h_FUN_00634AD0);
+
         //&& MsATBcommandClose.hook(this, h_MsATBcommandClose);
         //&& FFX2.FhCall.MsCheckMonsterOversoul.hook(this, h_MsCheckMonsterOversoul)
         //&& FFX2.FhCall.MsCheckDanceStatus.hook(this, h_MsCheckDanceStatus)
