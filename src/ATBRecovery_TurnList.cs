@@ -152,8 +152,8 @@ public unsafe partial class ATBRecoveryModule : FhModule
             uint com_exp_data = *(uint*)(cmd_base + 0x14);                  // get exp_data flags
 
 
-            uint WEAK_DELAY = FhUtil.get_at<uint>(0x9F6EA0);
-            uint STRONG_DELAY = FhUtil.get_at<uint>(0x9F6EA4);
+            uint WEAK_DELAY = FhUtil.get_at<uint>(0x9F7EA0);
+            uint STRONG_DELAY = FhUtil.get_at<uint>(0x9F7EA4);
 
 
             bool comWeakDelay = (com_exp_data & 0x1000) != 0;             // is weak delay flag set?
@@ -285,18 +285,18 @@ public unsafe partial class ATBRecoveryModule : FhModule
 
 
         // calculate recovery time if spherechanging
-        byte spherechange_menu_open = FhUtil.get_at<byte>(0x9F5000);
+        byte spherechange_menu_open = FhUtil.get_at<byte>(0x9F6000);
         ushort highlighted_dressphere = 0x5001;
         switch (chr_id)
         {
             case 0: // Yuna
-                highlighted_dressphere = FhUtil.get_at<ushort>(0x9FF6F6);
+                highlighted_dressphere = FhUtil.get_at<ushort>(0xA006F6);
                 break;
             case 1: // Rikku
-                highlighted_dressphere = FhUtil.get_at<ushort>(0x9FF776);
+                highlighted_dressphere = FhUtil.get_at<ushort>(0xA00776);
                 break;
             case 2: // Paine
-                highlighted_dressphere = FhUtil.get_at<ushort>(0x9FF7F6);
+                highlighted_dressphere = FhUtil.get_at<ushort>(0xA007F6);
                 break;
         }
 
