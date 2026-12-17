@@ -1,4 +1,4 @@
-﻿<Project Sdk="Fahrenheit.Sdk/1.0.0-alpha13">
+﻿<Project Sdk="Fahrenheit.Sdk/1.0.0">
     <PropertyGroup>
         <AssemblyName>FFX2TurnBased</AssemblyName>
         <AssemblyTitle>FFX2TurnBased</AssemblyTitle>
