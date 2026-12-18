@@ -3,7 +3,7 @@ setlocal enabledelayedexpansion
 
 set "PATCH_DIR=Patches"
 set "ORIG_DIR=PlaceYourFilesHere"
-set "OUT_DIR=Output\efl\x2"
+set "OUT_DIR=..\efl\x2"
 
 echo [+] FFX-2 New Dawn File Patcher
 echo ---------------------------------------
