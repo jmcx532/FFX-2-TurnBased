@@ -5,7 +5,7 @@ set "PATCH_DIR=Patches"
 set "ORIG_DIR=PlaceYourFilesHere"
 set "OUT_DIR=..\efl\x2"
 
-echo [+] FFX-2 New Dawn File Patcher
+echo [+] FFX-2 Turn Based File Patcher
 echo ---------------------------------------
 
 for /R "%PATCH_DIR%" %%p in (*.xdelta) do (
