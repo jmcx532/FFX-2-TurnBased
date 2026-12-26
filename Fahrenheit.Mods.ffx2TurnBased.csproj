@@ -4,7 +4,7 @@
         <AssemblyTitle>FFX2TurnBased</AssemblyTitle>
         <Product>FFX2TurnBased</Product>
         <Description>A mod to make FFX-2s battle system Turn Based.</Description>
-		<Version>1.0.0</Version>
+		<Version>1.1.0</Version>
         <Authors>jmcx532</Authors>
 		<RepositoryType>git</RepositoryType>
         <RepositoryUrl>https://github.com/jmcx532/FFX-2-TurnBased.git</RepositoryUrl>
