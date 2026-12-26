@@ -407,7 +407,7 @@ public unsafe partial class ATBRecoveryModule : FhModule
         // create Span for Fh decoded string
         Span<byte> decoded_string = stackalloc byte[40];
         // Decode the bytes from FFXX-2 encoding to normal ASCII
-        FhEncoding.decode(buf, decoded_string, FhLangId.English, FhGameId.FFX2);
+        FhEncoding.decode(buf, decoded_string, FhLangId.US, FhGameId.FFX2);
 
         return System.Text.Encoding.ASCII.GetString(decoded_string.Slice(0, len));
     }
